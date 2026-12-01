@@ -27,25 +27,7 @@
       networking.firewall.allowedTCPPorts = [
         2283
         8888
-        9980
       ];
-      services.collabora-online = {
-        aliasGroups = [
-          {
-            host = "http://192.168.1.201:8888";
-          }
-        ];
-        enable = true;
-        settings = {
-          net.listen = "any";
-          server_name = "192.168.1.201:9980";
-          ssl = {
-            enable = false;
-            termination = false;
-          };
-          storage.wopi."@allow" = true;
-        };
-      };
       services.immich = {
         enable = true;
         host = "0.0.0.0";
@@ -67,7 +49,7 @@
         datadir = "/var/lib/nextcloud";
         enable = true;
         extraApps = with config.services.nextcloud.package.packages.apps; {
-          inherit collectives richdocuments;
+          inherit collectives;
           epubviewer = epubViewer;
           integration_immich = integrationImmich;
         };
@@ -138,27 +120,6 @@
         script = ''
           nextcloud-occ user:setting gunz integration_immich server_url \
             http://127.0.0.1:2283
-        '';
-        serviceConfig = {
-          RemainAfterExit = true;
-          Type = "oneshot";
-        };
-        wantedBy = [ "multi-user.target" ];
-      };
-      systemd.services.nextcloud-office = {
-        after = [
-          "coolwsd.service"
-          "nextcloud-setup.service"
-        ];
-        description = "Configure Nextcloud Office to use the local Collabora server";
-        path = [ config.services.nextcloud.occ ];
-        requires = [
-          "coolwsd.service"
-          "nextcloud-setup.service"
-        ];
-        script = ''
-          nextcloud-occ config:app:set richdocuments wopi_url \
-            --value=http://192.168.1.201:9980
         '';
         serviceConfig = {
           RemainAfterExit = true;
